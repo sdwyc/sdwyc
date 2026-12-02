@@ -30,7 +30,11 @@ jobs:
 
       - name: Regenerate every SVG
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Add a `PROFILE_TOKEN` repository secret (a PAT with `repo` scope) to let
+          # the heatmap count private contributions too. Without it we fall back to
+          # GITHUB_TOKEN for public data and keep the cached contribution calendar.
+          GH_TOKEN: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
+          SKIP_CONTRIBUTIONS: ${{ secrets.PROFILE_TOKEN == '' && '1' || '0' }}
         run: python3 scripts/build.py
 
       - name: Commit if anything changed

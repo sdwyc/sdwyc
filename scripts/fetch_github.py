@@ -133,6 +133,12 @@ def main():
     if not C.token():
         print("!! GH_TOKEN / GITHUB_TOKEN not set — GraphQL step will fail", file=sys.stderr)
     fetch_profile()
+    if os.environ.get("SKIP_CONTRIBUTIONS") == "1":
+        # The workflow runs with the repo-scoped GITHUB_TOKEN when no PROFILE_TOKEN
+        # secret is configured; that token cannot see private contributions, so
+        # refreshing would silently downgrade the heatmap. Keep the cached data.
+        print("· contributions refresh skipped (SKIP_CONTRIBUTIONS=1), using cache")
+        return
     try:
         fetch_contributions()
     except Exception as exc:  # noqa: BLE001 - the token may not allow this query
