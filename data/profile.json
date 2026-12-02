@@ -111,11 +111,14 @@
       "html_url": "https://github.com/sdwyc/sdwyc",
       "stars": 0,
       "forks": 0,
-      "language": null,
+      "language": "Python",
       "topics": [],
-      "updated_at": "2026-12-01",
+      "updated_at": "2026-12-02",
       "created_at": "2026-07-12",
-      "languages": {},
+      "languages": {
+        "Python": 28282,
+        "HTML": 8130
+      },
       "homepage": ""
     },
     {
