@@ -1,0 +1,288 @@
+{
+  "login": "sdwyc",
+  "name": "Yinchuan Wang",
+  "totals": {
+    "repos": 15,
+    "stars": 330,
+    "forks": 39
+  },
+  "languages": [
+    {
+      "name": "C++",
+      "bytes": 1027287,
+      "pct": 87.06427056795472
+    },
+    {
+      "name": "Python",
+      "bytes": 75301,
+      "pct": 6.381884164831793
+    },
+    {
+      "name": "CMake",
+      "bytes": 46099,
+      "pct": 3.906966416310286
+    },
+    {
+      "name": "C",
+      "bytes": 21136,
+      "pct": 1.7913109216064167
+    },
+    {
+      "name": "Lua",
+      "bytes": 9939,
+      "pct": 0.8423466715483617
+    },
+    {
+      "name": "Shell",
+      "bytes": 156,
+      "pct": 0.013221257748419805
+    }
+  ],
+  "repos": [
+    {
+      "name": "ROLO",
+      "description": "This is a ROS package for lidar odometry implementation using rotation optimization method.",
+      "html_url": "https://github.com/sdwyc/ROLO",
+      "stars": 250,
+      "forks": 31,
+      "language": "C++",
+      "topics": [],
+      "updated_at": "2026-11-11",
+      "created_at": "2023-10-30",
+      "languages": {
+        "C++": 665243,
+        "Python": 45718,
+        "CMake": 6648
+      },
+      "homepage": ""
+    },
+    {
+      "name": "frontier_exploration_occupancygrid",
+      "description": "frontier_exploration",
+      "html_url": "https://github.com/sdwyc/frontier_exploration_occupancygrid",
+      "stars": 51,
+      "forks": 6,
+      "language": "C++",
+      "topics": [],
+      "updated_at": "2026-10-03",
+      "created_at": "2023-04-02",
+      "languages": {
+        "C++": 36341,
+        "Lua": 2232,
+        "CMake": 1166
+      },
+      "homepage": ""
+    },
+    {
+      "name": "history-aware-planner",
+      "description": "The open-sourced repo for our paper",
+      "html_url": "https://github.com/sdwyc/history-aware-planner",
+      "stars": 28,
+      "forks": 2,
+      "language": "C++",
+      "topics": [],
+      "updated_at": "2026-04-07",
+      "created_at": "2024-02-26",
+      "languages": {
+        "C++": 257571,
+        "CMake": 1956
+      },
+      "homepage": ""
+    },
+    {
+      "name": "cpu_memory_tool",
+      "description": "Compute algorithm execute time",
+      "html_url": "https://github.com/sdwyc/cpu_memory_tool",
+      "stars": 1,
+      "forks": 0,
+      "language": "C++",
+      "topics": [],
+      "updated_at": "2025-01-07",
+      "created_at": "2023-04-14",
+      "languages": {
+        "C++": 7270,
+        "CMake": 544
+      },
+      "homepage": ""
+    },
+    {
+      "name": "sdwyc",
+      "description": "My GitHub profile — animated snake, language trophies, live stats",
+      "html_url": "https://github.com/sdwyc/sdwyc",
+      "stars": 0,
+      "forks": 0,
+      "language": null,
+      "topics": [],
+      "updated_at": "2026-12-01",
+      "created_at": "2026-07-12",
+      "languages": {},
+      "homepage": ""
+    },
+    {
+      "name": "static_satellite_bev",
+      "description": "ROS1 RViz plugin for manual adjustment of Map tile layer.",
+      "html_url": "https://github.com/sdwyc/static_satellite_bev",
+      "stars": 0,
+      "forks": 0,
+      "language": "C++",
+      "topics": [],
+      "updated_at": "2026-05-22",
+      "created_at": "2026-05-22",
+      "languages": {
+        "C++": 27652,
+        "CMake": 2247,
+        "Python": 702
+      },
+      "homepage": ""
+    },
+    {
+      "name": "sdwyc.github.io",
+      "description": "Personal Home Page",
+      "html_url": "https://github.com/sdwyc/sdwyc.github.io",
+      "stars": 0,
+      "forks": 0,
+      "language": "HTML",
+      "topics": [],
+      "updated_at": "2025-11-24",
+      "created_at": "2024-07-17",
+      "languages": {
+        "HTML": 5490455,
+        "SCSS": 1250175,
+        "JavaScript": 999311,
+        "CSS": 172684,
+        "Liquid": 151193,
+        "TeX": 26207,
+        "Ruby": 19264,
+        "Python": 5595,
+        "Shell": 3820,
+        "Dockerfile": 3667,
+        "Jupyter Notebook": 865
+      },
+      "homepage": "https://sdwyc.github.io"
+    },
+    {
+      "name": "sim_environment_arranger",
+      "description": "",
+      "html_url": "https://github.com/sdwyc/sim_environment_arranger",
+      "stars": 0,
+      "forks": 0,
+      "language": "CMake",
+      "topics": [],
+      "updated_at": "2023-04-21",
+      "created_at": "2023-04-20",
+      "languages": {
+        "CMake": 7164
+      },
+      "homepage": ""
+    },
+    {
+      "name": "kdtree",
+      "description": "",
+      "html_url": "https://github.com/sdwyc/kdtree",
+      "stars": 0,
+      "forks": 0,
+      "language": "C",
+      "topics": [],
+      "updated_at": "2023-04-21",
+      "created_at": "2023-04-21",
+      "languages": {
+        "C": 21136,
+        "CMake": 649
+      },
+      "homepage": ""
+    },
+    {
+      "name": "trajectory_tool",
+      "description": "",
+      "html_url": "https://github.com/sdwyc/trajectory_tool",
+      "stars": 0,
+      "forks": 0,
+      "language": "C++",
+      "topics": [],
+      "updated_at": "2023-04-21",
+      "created_at": "2023-04-20",
+      "languages": {
+        "C++": 6778,
+        "CMake": 1900
+      },
+      "homepage": ""
+    },
+    {
+      "name": "Scout_simulation_env",
+      "description": "This package is used for UGV simulation. Use Agile Scout2.0 model",
+      "html_url": "https://github.com/sdwyc/Scout_simulation_env",
+      "stars": 0,
+      "forks": 0,
+      "language": "CMake",
+      "topics": [],
+      "updated_at": "2023-04-20",
+      "created_at": "2023-03-17",
+      "languages": {
+        "CMake": 7133
+      },
+      "homepage": ""
+    },
+    {
+      "name": "simple_local_planner",
+      "description": "",
+      "html_url": "https://github.com/sdwyc/simple_local_planner",
+      "stars": 0,
+      "forks": 0,
+      "language": "C++",
+      "topics": [],
+      "updated_at": "2023-04-20",
+      "created_at": "2023-04-20",
+      "languages": {
+        "C++": 26432,
+        "CMake": 2064
+      },
+      "homepage": ""
+    },
+    {
+      "name": "simulation_env",
+      "description": "simulation environment for 2D navigation (personally)",
+      "html_url": "https://github.com/sdwyc/simulation_env",
+      "stars": 0,
+      "forks": 0,
+      "language": "Lua",
+      "topics": [],
+      "updated_at": "2023-04-13",
+      "created_at": "2023-04-13",
+      "languages": {
+        "Lua": 7707,
+        "CMake": 7288
+      },
+      "homepage": ""
+    },
+    {
+      "name": "rrt_ws",
+      "description": "临时开发",
+      "html_url": "https://github.com/sdwyc/rrt_ws",
+      "stars": 0,
+      "forks": 0,
+      "language": null,
+      "topics": [],
+      "updated_at": "2023-01-28",
+      "created_at": "2023-01-28",
+      "languages": {},
+      "homepage": ""
+    },
+    {
+      "name": "informationMap",
+      "description": "It's a ROS package that generates the information map for autonomous exploration and navigation. ",
+      "html_url": "https://github.com/sdwyc/informationMap",
+      "stars": 0,
+      "forks": 0,
+      "language": "Python",
+      "topics": [],
+      "updated_at": "2022-08-03",
+      "created_at": "2022-07-30",
+      "languages": {
+        "Python": 28881,
+        "CMake": 7340,
+        "Shell": 156
+      },
+      "homepage": ""
+    }
+  ]
+}

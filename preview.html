@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>README preview — sdwyc</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --border: #d1d9e0;
+    --link: #0969da; --code-bg: #f6f8fa; --hr: #d1d9e0;
+  }
+  [data-theme="dark"] {
+    --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --border: #3d444d;
+    --link: #4493f8; --code-bg: #151b23; --hr: #3d444d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .bar {
+    position: sticky; top: 0; z-index: 9; display: flex; gap: 10px; align-items: center;
+    padding: 10px 16px; background: var(--code-bg); border-bottom: 1px solid var(--border);
+    font-size: 13px; color: var(--muted);
+  }
+  .bar b { color: var(--fg); font-weight: 600; }
+  .bar button {
+    margin-left: auto; cursor: pointer; font: inherit; padding: 4px 12px; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 24px 32px 72px; }
+  h1 { font-size: 2em; font-weight: 600; margin: .6em 0 .35em; padding-bottom: .3em; border-bottom: 1px solid var(--hr); text-align: center; }
+  h2 { font-size: 1.5em; font-weight: 600; margin: 1.6em 0 .6em; padding-bottom: .3em; border-bottom: 1px solid var(--hr); }
+  p { margin: 0 0 16px; }
+  .center { text-align: center; }
+  .center img { display: inline-block; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  img { max-width: 100%; }
+  code { background: var(--code-bg); padding: .2em .4em; border-radius: 6px; font-size: 85%;
+         font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  hr { border: 0; border-top: 1px solid var(--hr); margin: 24px 0; }
+  .badges img { height: 20px; margin: 0 3px; }
+  .badges a { display: inline-block; }
+  sub { font-size: 55%; font-weight: 400; color: var(--muted); }
+  .kicker { color: var(--muted); }
+  .repo-name { font-size: 1.05em; }
+  .stars { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9em; }
+  .foot { color: var(--muted); font-size: 12px; text-align: center; }
+  .card { display: block; margin: 0 0 28px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>README preview</b> · sdwyc/sdwyc · local render
+  <button id="toggle">Switch to dark</button>
+</div>
+
+<div class="wrap">
+
+  <p class="center">
+    <img id="snake" data-light="assets/snake-light.svg" data-dark="assets/snake-dark.svg"
+         src="assets/snake-light.svg" width="647" alt="snake">
+  </p>
+
+  <h1>Hi, I'm Yinchuan Wang <sub>(王银川)</sub></h1>
+
+  <p class="center">
+    PhD candidate at <b>Shandong University</b> · School of Science and Engineering, Jinan<br>
+    I make mobile robots navigate where there is no map.
+  </p>
+
+  <p class="center badges">
+    <a href="mailto:sdwyc@mail.sdu.edu.cn"><img src="https://img.shields.io/badge/Email-sdwyc@mail.sdu.edu.cn-EA4335?style=flat-square&logo=gmail&logoColor=white" alt="Email"></a>
+    <a href="https://sdwyc.github.io"><img src="https://img.shields.io/badge/Homepage-sdwyc.github.io-2EA44F?style=flat-square&logo=githubpages&logoColor=white" alt="Homepage"></a>
+    <a href="https://scholar.google.com/citations?user=Us-5jAQAAAAJ"><img src="https://img.shields.io/badge/Google_Scholar-Profile-4285F4?style=flat-square&logo=googlescholar&logoColor=white" alt="Scholar"></a>
+    <a href="https://youtube.com/@yinchuanwang3591"><img src="https://img.shields.io/badge/YouTube-Channel-FF0000?style=flat-square&logo=youtube&logoColor=white" alt="YouTube"></a>
+  </p>
+
+  <hr>
+
+  <p>I work on <b>mapless navigation for off-road mobile robots</b>, <b>autonomous exploration</b>, and
+  <b>LiDAR SLAM</b> — advised by Chaoqun Wang and Rui Song at SDU. Lab collaborations also keep me close to
+  motion planning and mobile manipulation. My recent work includes <i>SGC-Nav</i> (IROS 2026),
+  <i>ROLO-SLAM</i> (JFR 2025) and <i>History-Aware Planning</i> (ICRA 2024).</p>
+
+  <p>If you are looking for academic collaboration, a reviewer, or just want to argue about whether a robot
+  needs a map at all — my inbox is open.</p>
+
+  <h2>🏆 Languages I actually write</h2>
+  <p>Ranked by code volume across my public repositories (generated from the GitHub languages API,
+  personal-site templates excluded, so this is what I actually type rather than what a Jekyll theme ships).</p>
+  <p class="center">
+    <img id="trophy" data-light="assets/lang-trophy-light.svg" data-dark="assets/lang-trophy-dark.svg"
+         src="assets/lang-trophy-light.svg" width="760" alt="trophies">
+  </p>
+
+  <h2>📈 Activity</h2>
+  <p class="center">
+    <img id="contrib" data-light="assets/contributions-light.svg" data-dark="assets/contributions-dark.svg"
+         src="assets/contributions-light.svg" width="790" alt="heatmap">
+  </p>
+  <p>Most of my commits live in private research repositories, so the public calendar above is only the
+  visible tip of it.</p>
+
+  <h2>🚀 Selected projects</h2>
+
+  <div class="card">
+    <p><span class="repo-name"><b>Radar? LiDAR? Both — <a href="https://github.com/sdwyc/ROLO">ROLO-SLAM</a></b></span>
+      <span class="stars"> · 250 ★</span><br>
+      This is a ROS package for LiDAR odometry implemented with rotation-optimized LiDAR-only SLAM.
+      Published in <i>Journal of Field Robotics</i>.</p>
+    <p class="center"><a href="https://github.com/sdwyc/ROLO"><img src="assets/repo-ROLO.svg" width="760" alt="ROLO"></a></p>
+  </div>
+
+  <div class="card">
+    <p><span class="repo-name"><b>Frontier-based exploration, done properly —
+      <a href="https://github.com/sdwyc/frontier_exploration_occupancygrid">frontier_exploration_occupancygrid</a></b></span>
+      <span class="stars"> · 51 ★</span><br>
+      A frontier exploration implementation on occupancy grids for single- and multi-robot teams.</p>
+    <p class="center"><a href="https://github.com/sdwyc/frontier_exploration_occupancygrid"><img src="assets/repo-frontier_exploration_occupancygrid.svg" width="760" alt="frontier"></a></p>
+  </div>
+
+  <div class="card">
+    <p><span class="repo-name"><b>Remembering where you have been —
+      <a href="https://github.com/sdwyc/history-aware-planner">history-aware-planner</a></b></span>
+      <span class="stars"> · 28 ★</span><br>
+      The open-source code for our paper on history-aware path planning; ICRA 2024.</p>
+    <p class="center"><a href="https://github.com/sdwyc/history-aware-planner"><img src="assets/repo-history-aware-planner.svg" width="760" alt="history"></a></p>
+  </div>
+
+  <h2>⭐ Star history</h2>
+  <p class="center">
+    <img id="stars" width="760" alt="star history"
+      data-light="https://api.star-history.com/svg?repos=sdwyc/ROLO,sdwyc/frontier_exploration_occupancygrid,sdwyc/history-aware-planner&amp;type=Date"
+      data-dark="https://api.star-history.com/svg?repos=sdwyc/ROLO,sdwyc/frontier_exploration_occupancygrid,sdwyc/history-aware-planner&amp;type=Date&amp;theme=dark"
+      src="https://api.star-history.com/svg?repos=sdwyc/ROLO,sdwyc/frontier_exploration_occupancygrid,sdwyc/history-aware-planner&amp;type=Date">
+  </p>
+
+  <hr>
+
+  <p class="foot">Snake, trophies, heatmap and terminal cards on this page are generated by the Python scripts
+  in <code>scripts/</code> and refreshed daily by GitHub Actions.</p>
+</div>
+
+<script>
+  const btn = document.getElementById('toggle');
+  const swap = (dark) => {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.querySelectorAll('img[data-light]').forEach(img => {
+      img.src = dark ? img.dataset.dark : img.dataset.light;
+    });
+    btn.textContent = dark ? 'Switch to light' : 'Switch to dark';
+  };
+  btn.onclick = () => swap(document.documentElement.dataset.theme !== 'dark');
+  if (window.matchMedia('(prefers-color-scheme: dark)').matches) swap(true);
+  if (/theme=dark/.test(location.search)) swap(true);
+</script>
+</body>
+</html>
