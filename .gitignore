@@ -3,3 +3,4 @@ __pycache__/
 .DS_Store
 .venv/
 scripts/qa_shot.py
+scripts/qa_shot.py
