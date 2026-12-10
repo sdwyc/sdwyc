@@ -2,7 +2,7 @@
   "login": "sdwyc",
   "name": "Yinchuan Wang",
   "totals": {
-    "repos": 15,
+    "repos": 14,
     "stars": 330,
     "forks": 39
   },
@@ -255,19 +255,6 @@
         "Lua": 7707,
         "CMake": 7288
       },
-      "homepage": ""
-    },
-    {
-      "name": "rrt_ws",
-      "description": "临时开发",
-      "html_url": "https://github.com/sdwyc/rrt_ws",
-      "stars": 0,
-      "forks": 0,
-      "language": null,
-      "topics": [],
-      "updated_at": "2023-01-28",
-      "created_at": "2023-01-28",
-      "languages": {},
       "homepage": ""
     },
     {
