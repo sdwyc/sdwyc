@@ -1,12 +1,13 @@
-"""Generate the contribution-panel animation: a purple pigeon spelling WELCOME -> SDWYC.
+"""Generate the contribution-panel animation: a purple snake spelling WELCOME -> SDWYC.
 
 Pure stdlib: emits an animated SVG driven by SMIL, no JS, no external assets.
-A flat-illustration pigeon flies a serpentine path over a GitHub-style
-contribution grid and eats the pixels that make up each word.
+A purple snake crawls a serpentine path over a GitHub-style contribution grid
+and eats the pixels that make up each word.
 
 Usage:  python3 gen_snake.py [--print-ascii]
 """
 
+import math
 import os
 import sys
 
@@ -37,53 +38,43 @@ GLYPHS = {
 
 MESSAGES = ["WELCOME", "SDWYC"]
 
-# ---- pigeon --------------------------------------------------------------
-# Flat vector bird drawn in a 106 x 78 design box: tail and neck sit behind
-# the body so each part keeps its own outline, which is what makes the
-# silhouette read as a pigeon rather than a blob.
-BIRD_W, BIRD_H = 106, 78
-BIRD_S = 0.50                       # design units -> svg units
+# ---- snake ---------------------------------------------------------------
+# The snake is a chain of rounded cells: a head that turns to face the
+# direction of travel plus a body that tapers and fades towards the tail.
+SNAKE_LEN = 9                       # body segments behind the head
 
-PIGEON = {
-    "light": {"o": "#5a32a3", "b": "#8250df", "w": "#c09bf8", "k": "#e8590c", "e": "#2d1b4e"},
-    "dark": {"o": "#7c4ddb", "b": "#b18cf5", "w": "#e3d0ff", "k": "#ffa657", "e": "#241640"},
+SNAKE = {
+    "light": {"head": "#6e40c9", "body": "#8957e5", "tail": "#c9a8ff",
+              "eye": "#ffffff", "pupil": "#2d1b4e", "tongue": "#e5534b"},
+    "dark": {"head": "#a371f7", "body": "#8957e5", "tail": "#d2bcff",
+             "eye": "#ffffff", "pupil": "#241640", "tongue": "#ff7b72"},
 }
-TRAIL = {"light": "#b18cf5", "dark": "#a371f7"}
 
 
-def wing_path(flap):
-    return (f"M26 54 C33 {43 - flap * 7:.1f} 55 {41 - flap * 7:.1f} 66 51 "
-            f"C58 {61 - flap * 2:.1f} 36 63 26 54 Z")
+def mix(c1, c2, t):
+    """Linear blend between two #rrggbb colours."""
+    a = [int(c1[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(c2[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#%02x%02x%02x" % tuple(round(x + (y - x) * t) for x, y in zip(a, b))
 
 
-def bird_markup(theme):
-    p = PIGEON[theme]
-    s = BIRD_S
-    dx = -(BIRD_W * s - CELL) / 2
-    dy = -(BIRD_H * s - CELL) / 2
+def head_markup(theme):
+    """Head drawn in cell coordinates, facing +x; eyes and tongue in front."""
+    p = SNAKE[theme]
+    mid = CELL / 2
     return (
-        f'<g transform="translate({dx:.2f},{dy:.2f}) scale({s})" '
-        f'stroke="{p["o"]}" stroke-width="2.6" stroke-linejoin="round" '
-        f'stroke-linecap="round" fill="none">'
-        # tail feathers (behind the body)
-        f'<path d="M30 56 L4 44 L10 53 L2 58 L11 61 L5 67 L26 63 Z" fill="{p["b"]}"/>'
-        # neck (behind the body, so the body outline cuts it at the shoulder)
-        f'<path d="M58 47 L69 35" stroke="{p["b"]}" stroke-width="20" stroke-linecap="round"/>'
-        # body
-        f'<ellipse cx="46" cy="57" rx="26" ry="16" fill="{p["b"]}" transform="rotate(-12 46 57)"/>'
-        # wing, flapping
-        f'<path d="{wing_path(0)}" fill="{p["w"]}">'
-        f'<animate attributeName="d" '
-        f'values="{wing_path(0)};{wing_path(1)};{wing_path(0)}" '
-        f'keyTimes="0;0.5;1" dur="0.72s" repeatCount="indefinite"/></path>'
-        # head
-        f'<circle cx="73" cy="31" r="10.5" fill="{p["b"]}"/>'
-        # beak
-        f'<path d="M82 27 L98 31 L82 36 Z" fill="{p["k"]}"/>'
-        # eye
-        f'<circle cx="76" cy="26" r="2.6" fill="{p["e"]}" stroke="none"/>'
-        f'<circle cx="75.2" cy="25.2" r=".9" fill="#ffffff" stroke="none" opacity=".9"/>'
-        f"</g>"
+        f'<rect width="{CELL}" height="{CELL}" rx="3.2" fill="{p["head"]}"/>'
+        # forked tongue, flicks out now and then
+        f'<path d="M{CELL + 0.4} {mid} h2.2 M{CELL + 2.6} {mid - 1.2} l1.7 -1.5 '
+        f'M{CELL + 2.6} {mid + 1.2} l1.7 1.5" stroke="{p["tongue"]}" '
+        f'stroke-width="1" stroke-linecap="round" fill="none">'
+        f'<animate attributeName="opacity" values="0;0;1;1;0;0" '
+        f'keyTimes="0;.42;.5;.62;.7;1" dur="2.4s" repeatCount="indefinite"/></path>'
+        # eyes on the leading half
+        f'<circle cx="{CELL * .66:.1f}" cy="{CELL * .3:.1f}" r="1.75" fill="{p["eye"]}"/>'
+        f'<circle cx="{CELL * .66:.1f}" cy="{CELL * .7:.1f}" r="1.75" fill="{p["eye"]}"/>'
+        f'<circle cx="{CELL * .74:.1f}" cy="{CELL * .3:.1f}" r=".8" fill="{p["pupil"]}"/>'
+        f'<circle cx="{CELL * .74:.1f}" cy="{CELL * .7:.1f}" r=".8" fill="{p["pupil"]}"/>'
     )
 
 
@@ -153,7 +144,7 @@ def build(theme):
 
     out = [C.svg_open(
         W, H,
-        "A purple pigeon flying over a contribution grid, eating the pixels "
+        "A purple snake crawling over a contribution grid, eating the pixels "
         "that spell WELCOME and SDWYC")]
 
     # ---- empty grid ----
@@ -182,7 +173,7 @@ def build(theme):
         base = 0.0 if idx == 0 else s2
         out.append(f'<g id="msg{idx + 1}">')
 
-        # food cells disappear the moment the bird flies over them
+        # food cells disappear the moment the snake crawls over them
         out.append(f'<g fill="{food}">')
         for (r, c) in sorted(cells):
             te = base + path.index((r, c)) * DT
@@ -202,7 +193,7 @@ def build(theme):
             )
         out.append("</g>")
 
-        # ---- the bird: fading trail + pigeon, stepping cell by cell ----
+        # ---- the snake: tapering body + head, stepping cell by cell ----
         if idx == 0:
             ovals, otimes = "1;1;0;0", f"0;{(d1 - 0.001) / total:.5f};{d1 / total:.5f};1"
         else:
@@ -215,43 +206,55 @@ def build(theme):
             f'dur="{total:.3f}s" repeatCount="indefinite"/>'
         )
 
-        # comet trail left behind the tail
-        for lag, size, op in ((3, 9, 0.42), (6, 7, 0.26), (9, 5.5, 0.14)):
+        pal = SNAKE[theme]
+
+        # body: one segment per grid step of lag, furthest drawn first so the
+        # head always paints on top. Segments shrink and lighten to the tail.
+        for lag in range(SNAKE_LEN, 0, -1):
+            size = max(6.0, CELL - 0.24 * lag)
+            off = (CELL - size) / 2
+            col = mix(pal["body"], pal["tail"], (lag - 1) / max(1, SNAKE_LEN - 1))
             pts, ts = [], []
             for i in range(steps):
                 r, c = path[max(0, i - lag)]
-                pts.append(f"{PAD_L + c * STEP + (CELL - size) / 2:.1f},"
-                           f"{PAD_T + r * STEP + (CELL - size) / 2:.1f}")
+                pts.append(f"{PAD_L + c * STEP + off:.2f},{PAD_T + r * STEP + off:.2f}")
                 ts.append(base + i * DT)
             vals, times = keytrack(pts, ts, total)
             out.append(
-                f'<rect width="{size}" height="{size}" rx="2" fill="{TRAIL[theme]}" opacity="{op}">'
+                f'<rect width="{size:.2f}" height="{size:.2f}" rx="{size * .28:.2f}" '
+                f'fill="{col}">'
                 f'<animateTransform attributeName="transform" type="translate" '
                 f'values="{vals}" keyTimes="{times}" dur="{total:.3f}s" '
                 f'repeatCount="indefinite" calcMode="discrete"/></rect>'
             )
 
-        # pigeon: outer group walks the grid, inner group bobs while flying
-        pts, ts = [], []
+        # head: walks the grid and turns to face the direction of travel
+        pts, ts, angs = [], [], []
         for i in range(steps):
             r, c = path[i]
             pts.append(f"{PAD_L + c * STEP},{PAD_T + r * STEP}")
             ts.append(base + i * DT)
+            nr, nc = path[min(i + 1, steps - 1)]
+            dx, dy = (nc - c) * STEP, (nr - r) * STEP
+            if not dx and not dy:
+                ang = angs[-1].split()[0] if angs else "0"
+            else:
+                ang = f"{math.degrees(math.atan2(dy, dx)):.0f}"
+            angs.append(f"{ang} {CELL / 2:g} {CELL / 2:g}")
         vals, times = keytrack(pts, ts, total)
+        avals, atimes = keytrack(angs, ts, total)
         out.append(
             f'<g><animateTransform attributeName="transform" type="translate" '
             f'values="{vals}" keyTimes="{times}" dur="{total:.3f}s" '
             f'repeatCount="indefinite" calcMode="discrete"/>'
         )
         out.append(
-            f'<g><animateTransform attributeName="transform" type="translate" '
-            f'values="0,0;0,-1.6;0,0;0,1.2;0,0" keyTimes="0;0.25;0.5;0.75;1" '
-            f'dur="1.1s" repeatCount="indefinite" calcMode="spline" '
-            f'keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1"/>'
+            f'<g><animateTransform attributeName="transform" type="rotate" '
+            f'values="{avals}" keyTimes="{atimes}" dur="{total:.3f}s" '
+            f'repeatCount="indefinite" calcMode="discrete"/>'
         )
-        out.append(f'<g transform="rotate(-6 55 48)">')
-        out.append(bird_markup(theme))
-        out.append("</g></g></g>")
+        out.append(head_markup(theme))
+        out.append("</g></g>")
         out.append("</g>")
         out.append("</g>")
 
