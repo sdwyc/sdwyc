@@ -2,11 +2,11 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/snake-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/snake-light.svg">
-    <img src="assets/snake-light.svg" width="647" alt="A snake eating the pixels that spell WELCOME and SDWYC on a GitHub contribution grid">
+    <img src="assets/snake-light.svg" width="647" alt="A purple pigeon flying over a GitHub contribution grid, eating the pixels that spell WELCOME and SDWYC">
   </picture>
 </p>
 
-<h1 align="center">Hi, there!🤗 Welcome to my GitHub home!</sub></h1>
+<h1 align="center">Hi, there!🤗 Welcome to my GitHub home!</h1>
 
 <p align="center">
   <a href="mailto:sdwyc@mail.sdu.edu.cn"><img src="https://img.shields.io/badge/Email-sdwyc@mail.sdu.edu.cn-EA4335?style=flat-square&logo=gmail&logoColor=white" alt="Email"></a>
@@ -21,40 +21,58 @@ I'm Yinchuan Wang, a PhD student in Robotics. I work on **mapless navigation for
 
 If you are looking for development collaboration — my inbox is open.
 
-## 🏆 Representative Repo & Code Skills.
-
-Ranked by code volume across my public repositories (generated from the GitHub languages API, personal-site templates excluded, so this is what I actually type rather than what a Jekyll theme ships).
-
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/lang-trophy-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/lang-trophy-light.svg">
-    <img src="assets/lang-trophy-light.svg" width="760" alt="Top languages of sdwyc shown as gold, silver and bronze trophies">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/metrics-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/metrics-light.svg">
+    <img src="assets/metrics-light.svg" width="830" alt="GitHub metrics for sdwyc: repositories, stars, contributions and top languages">
   </picture>
 </p>
 
-## 🚀 Selected projects
+## 🔭 Interests
 
-**Radar? LiDAR? Both — [ROLO-SLAM](https://github.com/sdwyc/ROLO)** · `250 ★`
-This is a ROS package for LiDAR odometry implemented with rotation-optimized LiDAR-only SLAM. Published in *Journal of Field Robotics*.
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="assets/interests/offroad-navigation.gif" width="320" alt="Off-road navigation"><br>
+      <sub><b>Off-road Navigation</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="assets/interests/slam.gif" width="320" alt="SLAM"><br>
+      <sub><b>SLAM</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="assets/interests/3d-reconstruction.gif" width="320" alt="3D reconstruction"><br>
+      <sub><b>3D Reconstruction</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="assets/interests/path-planning.gif" width="320" alt="Path planning"><br>
+      <sub><b>Path Planning</b></sub>
+    </td>
+  </tr>
+</table>
 
-<p align="center">
-  <a href="https://github.com/sdwyc/ROLO"><img src="assets/repo-ROLO.svg" width="760" alt="ROLO repository card"></a>
-</p>
+## 🏆 Representative Repo & Code Skills.
 
-**Frontier-based exploration, done properly — [frontier_exploration_occupancygrid](https://github.com/sdwyc/frontier_exploration_occupancygrid)** · `51 ★`
-A frontier exploration implementation on occupancy grids for single- and multi-robot teams.
-
-<p align="center">
-  <a href="https://github.com/sdwyc/frontier_exploration_occupancygrid"><img src="assets/repo-frontier_exploration_occupancygrid.svg" width="760" alt="Frontier exploration repository card"></a>
-</p>
-
-**Remembering where you have been — [history-aware-planner](https://github.com/sdwyc/history-aware-planner)** · `28 ★`
-The open-source code for our paper on history-aware path planning; ICRA 2024.
-
-<p align="center">
-  <a href="https://github.com/sdwyc/history-aware-planner"><img src="assets/repo-history-aware-planner.svg" width="760" alt="History-aware planner repository card"></a>
-</p>
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://github.com/sdwyc/ROLO"><img src="assets/repo-ROLO.svg" width="396" alt="ROLO repository card"></a><br>
+      <a href="https://github.com/sdwyc/frontier_exploration_occupancygrid"><img src="assets/repo-frontier_exploration_occupancygrid.svg" width="396" alt="Frontier exploration repository card"></a><br>
+      <a href="https://github.com/sdwyc/history-aware-planner"><img src="assets/repo-history-aware-planner.svg" width="396" alt="History-aware planner repository card"></a>
+    </td>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/lang-trophy-dark.svg">
+        <source media="(prefers-color-scheme: light)" srcset="assets/lang-trophy-light.svg">
+        <img src="assets/lang-trophy-light.svg" width="396" alt="Trophy case ranking my programming languages by code volume">
+      </picture><br>
+      <sub>Ranked by bytes of code across my public repositories — personal-site templates excluded, so this is what I actually type rather than what a Jekyll theme ships.</sub>
+    </td>
+  </tr>
+</table>
 
 ## 📈 Activity & ⭐ Star History
 
@@ -79,5 +97,5 @@ The open-source code for our paper on history-aware path planning; ICRA 2024.
 ---
 
 <p align="center">
-  <sub>Snake, trophies, heatmap and terminal cards on this page are generated by the Python scripts in <a href="scripts/"><code>scripts/</code></a> and refreshed daily by GitHub Actions. No third-party card service, no tracking pixel.</sub>
+  <sub>Bird, trophy case, heatmap, metrics and terminal cards on this page are generated by the Python scripts in <a href="scripts/"><code>scripts/</code></a> and refreshed daily by GitHub Actions. No third-party card service, no tracking pixel.</sub>
 </p>

@@ -1,4 +1,8 @@
-"""Generate the language trophy shelf SVG from data/profile.json."""
+"""Generate the language trophy shelf (ryo-ma/github-profile-trophy style).
+
+Narrow (396 px) so it can sit in the right-hand column of a two-column
+README table next to the repository cards.
+"""
 
 import os
 import sys
@@ -7,29 +11,37 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import common as C  # noqa: E402
 
-W, H = 760, 214
-TOP = 5
-ROW_H = 36
-BAR_X, BAR_W, BAR_H = 214, 372, 8
-MEDAL = ["#f5b301", "#c9d1d9", "#cd7f32"]
+W, H = 396, 376
+TOP = 5                     # number of languages on the shelf
+HEAD_H = 44
+ROW_H = 64
+ICON = 34
+
+MEDAL = {"light": ["#d4a72c", "#afb8c1", "#c0703a", "#8b949e", "#8b949e"],
+         "dark": ["#e3b341", "#adbac7", "#c0703a", "#768390", "#768390"]}
+RANK = ["S", "A", "B", "C", "D"]
 
 
 def trophy(x, y, size, color, rank):
-    """A small cup trophy; rank 1-3 get handles + stem + base."""
+    """Cup trophy with the rank letter engraved on the bowl."""
     s = size / 24.0
     g = [f'<g transform="translate({x},{y}) scale({s:.4f})">']
-    g.append(f'<path d="M7 3 H17 V8 A5 5 0 0 1 7 8 Z" fill="{color}"/>')
+    # bowl
+    g.append(f'<path d="M5 2.4 H19 V9.2 A7 7 0 0 1 5 9.2 Z" fill="{color}"/>')
+    # handles
+    g.append(f'<path d="M5 4.2 H2.6 A2.8 2.8 0 0 0 5.4 10.4" fill="none" '
+             f'stroke="{color}" stroke-width="1.7"/>')
+    g.append(f'<path d="M19 4.2 H21.4 A2.8 2.8 0 0 1 18.6 10.4" fill="none" '
+             f'stroke="{color}" stroke-width="1.7"/>')
+    # stem + base
+    g.append(f'<rect x="10.7" y="13.0" width="2.6" height="4.4" fill="{color}"/>')
+    g.append(f'<rect x="7.4" y="17.2" width="9.2" height="2.6" rx="1" fill="{color}"/>')
+    g.append(f'<rect x="5.8" y="19.9" width="12.4" height="1.9" rx="0.95" fill="{color}"/>')
+    # rank letter engraved on the bowl
     g.append(
-        f'<path d="M7 4.2 H4.6 A2.6 2.6 0 0 0 7.4 9.4" fill="none" '
-        f'stroke="{color}" stroke-width="1.5"/>'
+        f'<text x="12" y="9.6" font-size="7.6" font-weight="700" text-anchor="middle" '
+        f'fill="#1f2328" opacity="0.78" font-family="{C.FONT}">{rank}</text>'
     )
-    g.append(
-        f'<path d="M17 4.2 H19.4 A2.6 2.6 0 0 1 16.6 9.4" fill="none" '
-        f'stroke="{color}" stroke-width="1.5"/>'
-    )
-    g.append(f'<rect x="10.9" y="12.4" width="2.2" height="4" fill="{color}"/>')
-    g.append(f'<rect x="7.6" y="16.4" width="8.8" height="2.4" rx="1" fill="{color}"/>')
-    g.append(f'<rect x="6.2" y="18.9" width="11.6" height="1.8" rx="0.9" fill="{color}"/>')
     g.append("</g>")
     return "".join(g)
 
@@ -42,32 +54,52 @@ def build(theme):
     text_c = C.TEXT[theme]
     name_c = "#1f2328" if theme == "light" else "#e6edf3"
     track = "#eaeef2" if theme == "light" else "#21262d"
+    head_c = "#57606a" if theme == "light" else "#7d8590"
 
-    out = [C.svg_open(W, H, "Top programming languages as trophies")]
-    y = 16
+    out = [C.svg_open(W, H, "Trophy case: my programming languages ranked by code volume")]
+
+    # panel, so the column reads as a card next to the terminal cards
+    out.append(
+        f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="10" '
+        f'fill="{"#ffffff" if theme == "light" else "#0d1117"}" '
+        f'stroke="{"#d1d9e0" if theme == "light" else "#30363d"}"/>'
+    )
+    out.append(
+        f'<text x="12" y="20" font-size="11" font-weight="700" letter-spacing="1.4" '
+        f'fill="{head_c}" font-family="{C.FONT}">TROPHY CASE</text>'
+    )
+    out.append(
+        f'<text x="12" y="35" font-size="10.5" fill="{head_c}" font-family="{C.FONT}">'
+        f'ranked by bytes of code shipped</text>'
+    )
+
+    bar_x = 54
+    bar_w = W - bar_x - 14
+    y = HEAD_H
     for i, lang in enumerate(langs):
         col = C.lang_color(lang["name"])
-        rank_color = MEDAL[i] if i < 3 else "#8b949e"
-        out.append(trophy(12, y - 4, 26, rank_color, i))
+        medal = MEDAL[theme][min(i, len(MEDAL[theme]) - 1)]
+        out.append(trophy(10, y + 12, ICON, medal, RANK[min(i, 4)]))
         out.append(
-            f'<text x="52" y="{y + 14}" font-size="14" font-weight="600" '
-            f'fill="{name_c}">{C.esc(lang["name"])}</text>'
+            f'<text x="{bar_x}" y="{y + 27}" font-size="13.5" font-weight="600" '
+            f'fill="{name_c}" font-family="{C.FONT}">{C.esc(lang["name"])}</text>'
         )
         out.append(
-            f'<text x="{BAR_X + BAR_W + 12}" y="{y + 14}" font-size="12" '
-            f'fill="{text_c}">{lang["pct"]:.1f}%</text>'
+            f'<text x="{W - 12}" y="{y + 27}" font-size="11.5" '
+            f'font-weight="600" text-anchor="end" fill="{text_c}" '
+            f'font-family="{C.MONO}">{lang["pct"]:.1f}%</text>'
         )
         out.append(
-            f'<rect x="{BAR_X}" y="{y + 3}" width="{BAR_W}" height="{BAR_H}" '
-            f'rx="4" fill="{track}"/>'
+            f'<rect x="{bar_x}" y="{y + 35}" width="{bar_w}" height="6" rx="3" fill="{track}"/>'
         )
         out.append(
-            f'<rect x="{BAR_X}" y="{y + 3}" width="0" height="{BAR_H}" rx="4" fill="{col}">'
-            f'<animate attributeName="width" from="0" to="{BAR_W * lang["pct"] / 100:.1f}" '
-            f'dur="1.1s" begin="{0.15 + i * 0.12:.2f}s" fill="freeze" '
+            f'<rect x="{bar_x}" y="{y + 35}" width="0" height="6" rx="3" fill="{col}">'
+            f'<animate attributeName="width" from="0" to="{bar_w * lang["pct"] / 100:.1f}" '
+            f'dur="1.1s" begin="{0.15 + i * 0.1:.2f}s" fill="freeze" '
             f'calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1"/></rect>'
         )
         y += ROW_H
+
     out.append("</svg>")
     return "".join(out)
 

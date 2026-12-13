@@ -24,6 +24,8 @@ def main():
         "gen_lang_trophy.py",
         "gen_contributions.py",
         "gen_repo_cards.py",
+        "gen_interests.py",
+        "gen_metrics.py",
     ):
         run(script)
     total = 0
