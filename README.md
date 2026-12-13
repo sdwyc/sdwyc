@@ -6,12 +6,7 @@
   </picture>
 </p>
 
-<h1 align="center">Hi, I'm Yinchuan Wang <sub>(王银川)</sub></h1>
-
-<p align="center">
-  PhD candidate at <b>Shandong University</b> · School of Science and Engineering, Jinan<br>
-  I make mobile robots navigate where there is no map.
-</p>
+<h1 align="center">Hi, there!🤗 Welcome to my GitHub home!</sub></h1>
 
 <p align="center">
   <a href="mailto:sdwyc@mail.sdu.edu.cn"><img src="https://img.shields.io/badge/Email-sdwyc@mail.sdu.edu.cn-EA4335?style=flat-square&logo=gmail&logoColor=white" alt="Email"></a>
@@ -22,11 +17,11 @@
 
 ---
 
-I work on **mapless navigation for off-road mobile robots**, **autonomous exploration**, and **LiDAR SLAM** — advised by [Chaoqun Wang](https://scholar.google.com/citations?user=Us-5jAQAAAAJ) and Rui Song at SDU. Lab collaborations also keep me close to motion planning and mobile manipulation. My recent work includes *SGC-Nav* (IROS 2026), *ROLO-SLAM* (JFR 2025) and *History-Aware Planning* (ICRA 2024).
+I'm Yinchuan Wang, a PhD student in Robotics. I work on **mapless navigation for off-road mobile robots**, **autonomous exploration**, and **LiDAR SLAM** at SDU AIR Group. My code involves: Autonomous Navigation, Mobile Robot, SLAM, Robotics Simulation.
 
-If you are looking for academic collaboration, a reviewer, or just want to argue about whether a robot needs a map at all — my inbox is open.
+If you are looking for development collaboration — my inbox is open.
 
-## 🏆 Languages I actually write
+## 🏆 Representative Repo & Code Skills.
 
 Ranked by code volume across my public repositories (generated from the GitHub languages API, personal-site templates excluded, so this is what I actually type rather than what a Jekyll theme ships).
 
@@ -37,18 +32,6 @@ Ranked by code volume across my public repositories (generated from the GitHub l
     <img src="assets/lang-trophy-light.svg" width="760" alt="Top languages of sdwyc shown as gold, silver and bronze trophies">
   </picture>
 </p>
-
-## 📈 Activity
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/contributions-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/contributions-light.svg">
-    <img src="assets/contributions-light.svg" width="790" alt="Contribution heatmap of the last year">
-  </picture>
-</p>
-
-Most of my commits live in private research repositories, so the public calendar above is only the visible tip of it.
 
 ## 🚀 Selected projects
 
@@ -73,7 +56,15 @@ The open-source code for our paper on history-aware path planning; ICRA 2024.
   <a href="https://github.com/sdwyc/history-aware-planner"><img src="assets/repo-history-aware-planner.svg" width="760" alt="History-aware planner repository card"></a>
 </p>
 
-## ⭐ Star history
+## 📈 Activity & ⭐ Star History
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/contributions-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/contributions-light.svg">
+    <img src="assets/contributions-light.svg" width="790" alt="Contribution heatmap of the last year">
+  </picture>
+</p>
 
 <p align="center">
   <a href="https://star-history.com/#sdwyc/ROLO&sdwyc/frontier_exploration_occupancygrid&sdwyc/history-aware-planner&Date">
