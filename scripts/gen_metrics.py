@@ -82,7 +82,7 @@ def build(theme):
 
     out.append(
         f'<text x="22" y="{H - 14}" font-size="9.5" fill="{muted}" font-family="{C.FONT}">'
-        f'Generated with lowlighter/metrics · data from the GitHub API</text>'
+        f'Live snapshot of the GitHub API · replaced daily by the Metrics workflow</text>'
     )
     out.append(
         f'<text x="{W - 18}" y="{H - 14}" font-size="9.5" fill="{muted}" text-anchor="end" '
