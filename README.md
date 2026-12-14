@@ -25,7 +25,7 @@ If you are looking for development collaboration — my inbox is open.
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/metrics-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/metrics-light.svg">
-    <img src="assets/metrics-light.svg" width="830" alt="GitHub metrics for sdwyc: repositories, stars, contributions and top languages">
+    <img src="assets/metrics-light.svg" width="480" alt="GitHub metrics for sdwyc: repositories, stars, contributions and top languages">
   </picture>
 </p>
 
