@@ -81,8 +81,10 @@ jobs:
           fi
           git add assets/metrics-light.svg assets/metrics-dark.svg
           git commit -m "chore: refresh metrics card [skip ci]"
-          # the asset workflow may have pushed while we rendered: rebase and retry
+          # another run may have pushed while we rendered: merge keeping the
+          # files we just generated, then retry
           for i in 1 2 3; do
-            git push && break
-            git pull --rebase origin main
+            if git push; then exit 0; fi
+            git pull --no-rebase -X ours origin main
           done
+          exit 1
