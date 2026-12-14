@@ -1,9 +1,9 @@
 """Generate the contribution-panel animation: a purple snake spelling WELCOME -> SDWYC.
 
 Pure stdlib: emits an animated SVG driven by SMIL, no JS, no external assets.
-The snake starts three cells long, always takes the shortest route to the
-nearest uneaten pixel of the current word, and grows one cell for every two
-pixels it swallows.
+The snake starts three cells long, eats the letters of each word in
+alphabetical order (A -> Z), always taking the shortest route to the next
+letter, and grows one cell for every two pixels it swallows.
 
 Usage:  python3 gen_snake.py [--print-ascii]
 """
@@ -87,19 +87,20 @@ def head_markup(theme):
 
 
 def rasterize(text):
-    """Return the set of (row, col) grid cells forming `text`."""
+    """Return {letter: set of (row, col) grid cells} for `text`."""
     adv = 6  # 5 px glyph + 1 px spacing
     width = len(text) * 5 + (len(text) - 1)
     start = (COLS - width) // 2
-    cells = set()
+    groups = {}
     for i, ch in enumerate(text):
         glyph = GLYPHS[ch]
         ox = start + i * adv
+        bucket = groups.setdefault(ch, set())
         for r, line in enumerate(glyph):
             for c, bit in enumerate(line):
                 if bit == "1":
-                    cells.add((r, ox + c))
-    return cells
+                    bucket.add((r, ox + c))
+    return groups
 
 
 def bfs(start):
@@ -118,41 +119,54 @@ def bfs(start):
     return dist, prev
 
 
-def route(cells, start=START):
-    """Greedy nearest-neighbour tour over `cells`, hopping along BFS paths.
+def route(groups, start=START):
+    """Alphabetical tour over the letters in `groups`, hopping along BFS paths.
 
-    Returns (path, eaten): path[k] is the cell occupied at step k, eaten[k] is
-    how many pixels have been swallowed by then. Pixels sitting on the way to
-    the chosen target are swallowed en route, so the tour never doubles back.
+    Letters are eaten in A -> Z order; inside one letter the snake always
+    heads for the nearest remaining pixel. Only pixels of the current letter
+    count as food, so the snake may crawl over a later letter without eating
+    it, and the swallow order stays strictly alphabetical.
+
+    Returns (path, eaten, swallowed_at): path[k] is the cell occupied at step
+    k, eaten[k] is how many pixels have been swallowed by then, and
+    swallowed_at maps each pixel to the step index at which it was eaten.
     """
-    remaining = set(cells)
     path = [start]
-    count = 1 if start in remaining else 0
-    remaining.discard(start)
-    eaten = [count]
+    eaten = [0]
+    swallowed_at = {}
+    count = 0
     pos = start
 
-    while remaining:
-        dist, prev = bfs(pos)
-        target = min(remaining, key=lambda p: (dist[p], p[0], p[1]))
-        hop = []
-        cur = target
-        while cur != pos:
-            hop.append(cur)
-            cur = prev[cur]
-        for cell in reversed(hop):
-            path.append(cell)
-            if cell in remaining:
-                remaining.discard(cell)
+    for letter in sorted(groups):
+        remaining = set(groups[letter])
+        while remaining:
+            if pos in remaining:               # standing on food already
+                remaining.discard(pos)
+                swallowed_at[pos] = len(path) - 1
                 count += 1
-            eaten.append(count)
-        pos = target
-    return path, eaten
+                eaten[-1] = count
+                continue
+            dist, prev = bfs(pos)
+            target = min(remaining, key=lambda p: (dist[p], p[0], p[1]))
+            hop = []
+            cur = target
+            while cur != pos:
+                hop.append(cur)
+                cur = prev[cur]
+            for cell in reversed(hop):
+                path.append(cell)
+                if cell in remaining:
+                    remaining.discard(cell)
+                    swallowed_at[cell] = len(path) - 1
+                    count += 1
+                eaten.append(count)
+            pos = target
+    return path, eaten, swallowed_at
 
 
 def print_ascii():
     for msg in MESSAGES:
-        cells = rasterize(msg)
+        cells = set().union(*rasterize(msg).values())
         print(f"\n  {msg}")
         for r in range(ROWS):
             print("   " + "".join("██" if (r, c) in cells else "  " for c in range(COLS)))
@@ -199,9 +213,9 @@ def build(theme):
 
     plans = []
     for msg in MESSAGES:
-        path, eaten = route(rasterize(msg))
+        path, eaten, swallowed_at = route(rasterize(msg))
         length = [min(MAX_SNAKE, N_START + e // GROW_EVERY) for e in eaten]
-        plans.append((msg, path, eaten, length))
+        plans.append((msg, path, eaten, length, swallowed_at))
 
     d1 = len(plans[0][1]) * DT
     s2 = d1 + PAUSE
@@ -233,17 +247,16 @@ def build(theme):
     out.append("</g>")
 
     # ---- one animated group per message ----
-    for idx, (msg, path, eaten, length) in enumerate(plans):
-        cells = rasterize(msg)
+    for idx, (msg, path, eaten, length, swallowed_at) in enumerate(plans):
+        cells = set().union(*rasterize(msg).values())
         base = 0.0 if idx == 0 else s2
-        step_at = {cell: path.index(cell) for cell in cells}
         times = [base + i * DT for i in range(len(path))]
         out.append(f'<g id="msg{idx + 1}">')
 
         # food cells disappear the moment the snake crawls over them
         out.append(f'<g fill="{food}">')
         for (r, c) in sorted(cells):
-            te = base + step_at[(r, c)] * DT
+            te = base + swallowed_at[(r, c)] * DT
             x = PAD_L + c * STEP
             y = PAD_T + r * STEP
             if idx == 0:
