@@ -2,7 +2,7 @@
 
 Pure stdlib: emits an animated SVG driven by SMIL, no JS, no external assets.
 The snake starts three cells long, eats the letters of each word in
-alphabetical order (A -> Z), always taking the shortest route to the next
+reading order (left to right), always taking the shortest route to the next
 letter, and grows one cell for every two pixels it swallows.
 
 Usage:  python3 gen_snake.py [--print-ascii]
@@ -87,19 +87,20 @@ def head_markup(theme):
 
 
 def rasterize(text):
-    """Return {letter: set of (row, col) grid cells} for `text`."""
+    """Return [(letter, set of (row, col) cells), ...] left to right."""
     adv = 6  # 5 px glyph + 1 px spacing
     width = len(text) * 5 + (len(text) - 1)
     start = (COLS - width) // 2
-    groups = {}
+    groups = []
     for i, ch in enumerate(text):
         glyph = GLYPHS[ch]
         ox = start + i * adv
-        bucket = groups.setdefault(ch, set())
+        cells = set()
         for r, line in enumerate(glyph):
             for c, bit in enumerate(line):
                 if bit == "1":
-                    bucket.add((r, ox + c))
+                    cells.add((r, ox + c))
+        groups.append((ch, cells))
     return groups
 
 
@@ -120,12 +121,13 @@ def bfs(start):
 
 
 def route(groups, start=START):
-    """Alphabetical tour over the letters in `groups`, hopping along BFS paths.
+    """Reading-order tour over `groups`, hopping along BFS paths.
 
-    Letters are eaten in A -> Z order; inside one letter the snake always
+    `groups` is [(letter, cells), ...] in left-to-right order as spelled.
+    Letters are eaten in that order; inside one letter the snake always
     heads for the nearest remaining pixel. Only pixels of the current letter
     count as food, so the snake may crawl over a later letter without eating
-    it, and the swallow order stays strictly alphabetical.
+    it, and the swallow order stays strictly left to right.
 
     Returns (path, eaten, swallowed_at): path[k] is the cell occupied at step
     k, eaten[k] is how many pixels have been swallowed by then, and
@@ -137,8 +139,8 @@ def route(groups, start=START):
     count = 0
     pos = start
 
-    for letter in sorted(groups):
-        remaining = set(groups[letter])
+    for letter, cells in groups:
+        remaining = set(cells)
         while remaining:
             if pos in remaining:               # standing on food already
                 remaining.discard(pos)
@@ -166,7 +168,7 @@ def route(groups, start=START):
 
 def print_ascii():
     for msg in MESSAGES:
-        cells = set().union(*rasterize(msg).values())
+        cells = set().union(*(cs for _, cs in rasterize(msg)))
         print(f"\n  {msg}")
         for r in range(ROWS):
             print("   " + "".join("██" if (r, c) in cells else "  " for c in range(COLS)))
@@ -248,7 +250,7 @@ def build(theme):
 
     # ---- one animated group per message ----
     for idx, (msg, path, eaten, length, swallowed_at) in enumerate(plans):
-        cells = set().union(*rasterize(msg).values())
+        cells = set().union(*(cs for _, cs in rasterize(msg)))
         base = 0.0 if idx == 0 else s2
         times = [base + i * DT for i in range(len(path))]
         out.append(f'<g id="msg{idx + 1}">')
