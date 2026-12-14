@@ -26,6 +26,7 @@ def main():
         "gen_repo_cards.py",
         "gen_interests.py",
         "gen_metrics.py",
+        "gen_star_history.py",
     ):
         run(script)
     total = 0

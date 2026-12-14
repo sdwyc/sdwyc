@@ -1,8 +1,9 @@
 """Generate the contribution-panel animation: a purple snake spelling WELCOME -> SDWYC.
 
 Pure stdlib: emits an animated SVG driven by SMIL, no JS, no external assets.
-A purple snake crawls a serpentine path over a GitHub-style contribution grid
-and eats the pixels that make up each word.
+The snake starts three cells long, always takes the shortest route to the
+nearest uneaten pixel of the current word, and grows one cell for every two
+pixels it swallows.
 
 Usage:  python3 gen_snake.py [--print-ascii]
 """
@@ -10,6 +11,7 @@ Usage:  python3 gen_snake.py [--print-ascii]
 import math
 import os
 import sys
+from collections import deque
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -38,11 +40,17 @@ GLYPHS = {
 
 MESSAGES = ["WELCOME", "SDWYC"]
 
-# ---- snake ---------------------------------------------------------------
-# The snake is a chain of rounded cells: a head that turns to face the
-# direction of travel plus a body that tapers and fades towards the tail.
-SNAKE_LEN = 9                       # body segments behind the head
+START = (ROWS - 1, 0)               # bottom-left corner
+N_START = 3                         # length in cells, head included
+GROW_EVERY = 2                      # +1 cell every this many pixels eaten
+MAX_SNAKE = 24                      # tail cap: past this the snake already spans
+                                    # the panel, and every extra cell would push
+                                    # the SVG towards a megabyte
 
+DT = 0.060                          # seconds per grid step
+PAUSE = 1.30                        # seconds the finished word stays on screen
+
+# ---- snake ---------------------------------------------------------------
 SNAKE = {
     "light": {"head": "#6e40c9", "body": "#8957e5", "tail": "#c9a8ff",
               "eye": "#ffffff", "pupil": "#2d1b4e", "tongue": "#e5534b"},
@@ -78,10 +86,6 @@ def head_markup(theme):
     )
 
 
-DT = 0.030          # seconds per grid step
-PAUSE = 1.0         # seconds the finished word stays on screen
-
-
 def rasterize(text):
     """Return the set of (row, col) grid cells forming `text`."""
     adv = 6  # 5 px glyph + 1 px spacing
@@ -98,13 +102,52 @@ def rasterize(text):
     return cells
 
 
-def serpentine():
-    path = []
-    for c in range(COLS):
-        rows = range(ROWS) if c % 2 == 0 else range(ROWS - 1, -1, -1)
-        for r in rows:
-            path.append((r, c))
-    return path
+def bfs(start):
+    """Breadth-first field over the grid: distance and parent of every cell."""
+    dist = {start: 0}
+    prev = {}
+    queue = deque([start])
+    while queue:
+        r, c = queue.popleft()
+        for dr, dc in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < ROWS and 0 <= nc < COLS and (nr, nc) not in dist:
+                dist[(nr, nc)] = dist[(r, c)] + 1
+                prev[(nr, nc)] = (r, c)
+                queue.append((nr, nc))
+    return dist, prev
+
+
+def route(cells, start=START):
+    """Greedy nearest-neighbour tour over `cells`, hopping along BFS paths.
+
+    Returns (path, eaten): path[k] is the cell occupied at step k, eaten[k] is
+    how many pixels have been swallowed by then. Pixels sitting on the way to
+    the chosen target are swallowed en route, so the tour never doubles back.
+    """
+    remaining = set(cells)
+    path = [start]
+    count = 1 if start in remaining else 0
+    remaining.discard(start)
+    eaten = [count]
+    pos = start
+
+    while remaining:
+        dist, prev = bfs(pos)
+        target = min(remaining, key=lambda p: (dist[p], p[0], p[1]))
+        hop = []
+        cur = target
+        while cur != pos:
+            hop.append(cur)
+            cur = prev[cur]
+        for cell in reversed(hop):
+            path.append(cell)
+            if cell in remaining:
+                remaining.discard(cell)
+                count += 1
+            eaten.append(count)
+        pos = target
+    return path, eaten
 
 
 def print_ascii():
@@ -131,16 +174,38 @@ def keytrack(points, seconds, total):
     return ";".join(p for _, p in pairs), ";".join(f"{kt:g}" for kt, _ in pairs)
 
 
+def valuetrack(values, seconds, total):
+    """Like keytrack, but collapses runs of identical values (visibility flags)."""
+    pairs = []
+    for v, t in zip(values, seconds):
+        kt = round(max(0.0, min(1.0, t / total)), 5)
+        if pairs and (kt <= pairs[-1][0] or pairs[-1][1] == v):
+            continue
+        pairs.append((kt, v))
+    if not pairs:
+        pairs = [(0.0, values[0])]
+    if pairs[0][0] > 0:
+        pairs.insert(0, (0.0, pairs[0][1]))
+    if pairs[-1][0] < 1:
+        pairs.append((1.0, pairs[-1][1]))
+    return ";".join(str(v) for _, v in pairs), ";".join(f"{kt:g}" for kt, _ in pairs)
+
+
 def build(theme):
     levels = C.LEVELS[theme]
     text_c = C.TEXT[theme]
     empty, food = levels[0], levels[2]
+    pal = SNAKE[theme]
 
-    path = serpentine()
-    steps = len(path)
-    d1 = steps * DT
+    plans = []
+    for msg in MESSAGES:
+        path, eaten = route(rasterize(msg))
+        length = [min(MAX_SNAKE, N_START + e // GROW_EVERY) for e in eaten]
+        plans.append((msg, path, eaten, length))
+
+    d1 = len(plans[0][1]) * DT
     s2 = d1 + PAUSE
-    total = s2 + d1 + PAUSE
+    total = s2 + len(plans[1][1]) * DT + PAUSE
 
     out = [C.svg_open(
         W, H,
@@ -168,84 +233,92 @@ def build(theme):
     out.append("</g>")
 
     # ---- one animated group per message ----
-    for idx, msg in enumerate(MESSAGES):
+    for idx, (msg, path, eaten, length) in enumerate(plans):
         cells = rasterize(msg)
         base = 0.0 if idx == 0 else s2
+        step_at = {cell: path.index(cell) for cell in cells}
+        times = [base + i * DT for i in range(len(path))]
         out.append(f'<g id="msg{idx + 1}">')
 
         # food cells disappear the moment the snake crawls over them
         out.append(f'<g fill="{food}">')
         for (r, c) in sorted(cells):
-            te = base + path.index((r, c)) * DT
+            te = base + step_at[(r, c)] * DT
             x = PAD_L + c * STEP
             y = PAD_T + r * STEP
             if idx == 0:
                 vals = "1;1;0;0"
-                times = f"0;{te / total:.5f};{(te + 0.001) / total:.5f};1"
+                times_ = f"0;{te / total:.5f};{(te + 0.001) / total:.5f};1"
             else:
                 vals = "0;0;1;1;0;0"
-                times = (f"0;{base / total:.5f};{(base + 0.001) / total:.5f};"
-                         f"{te / total:.5f};{(te + 0.001) / total:.5f};1")
+                times_ = (f"0;{base / total:.5f};{(base + 0.001) / total:.5f};"
+                          f"{te / total:.5f};{(te + 0.001) / total:.5f};1")
             out.append(
                 f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" rx="2" opacity="0">'
-                f'<animate attributeName="opacity" values="{vals}" keyTimes="{times}" '
+                f'<animate attributeName="opacity" values="{vals}" keyTimes="{times_}" '
                 f'dur="{total:.3f}s" repeatCount="indefinite" calcMode="linear"/></rect>'
             )
         out.append("</g>")
 
-        # ---- the snake: tapering body + head, stepping cell by cell ----
+        # ---- the snake, visible only inside this message's window ----
+        # It stays on screen through the pause too, so the beat between the
+        # two words shows a resting snake rather than an empty panel.
         if idx == 0:
-            ovals, otimes = "1;1;0;0", f"0;{(d1 - 0.001) / total:.5f};{d1 / total:.5f};1"
+            ovals, otimes = "1;1;0;0", f"0;{(s2 - 0.001) / total:.5f};{s2 / total:.5f};1"
         else:
-            ovals = "0;0;1;1;0;0"
+            ovals = "0;0;1;1;0"
             otimes = (f"0;{s2 / total:.5f};{(s2 + 0.001) / total:.5f};"
-                      f"{(s2 + d1 - 0.001) / total:.5f};{(s2 + d1) / total:.5f};1")
-        out.append(f'<g opacity="0">')
+                      f"{(total - 0.001) / total:.5f};1")
+        out.append('<g opacity="0">')
         out.append(
             f'<animate attributeName="opacity" values="{ovals}" keyTimes="{otimes}" '
             f'dur="{total:.3f}s" repeatCount="indefinite"/>'
         )
 
-        pal = SNAKE[theme]
-
-        # body: one segment per grid step of lag, furthest drawn first so the
-        # head always paints on top. Segments shrink and lighten to the tail.
-        for lag in range(SNAKE_LEN, 0, -1):
+        # body: one segment per cell of lag, furthest drawn first so the head
+        # stays on top. A segment only shows up once the snake has grown long
+        # enough to own it, which is what makes the growth readable.
+        for lag in range(MAX_SNAKE - 1, 0, -1):
+            if max(length) - 1 < lag:
+                continue
             size = max(6.0, CELL - 0.24 * lag)
             off = (CELL - size) / 2
-            col = mix(pal["body"], pal["tail"], (lag - 1) / max(1, SNAKE_LEN - 1))
-            pts, ts = [], []
-            for i in range(steps):
+            col = mix(pal["body"], pal["tail"], (lag - 1) / max(1, MAX_SNAKE - 2))
+            pts = []
+            vis = []
+            for i in range(len(path)):
                 r, c = path[max(0, i - lag)]
-                pts.append(f"{PAD_L + c * STEP + off:.2f},{PAD_T + r * STEP + off:.2f}")
-                ts.append(base + i * DT)
-            vals, times = keytrack(pts, ts, total)
+                pts.append(f"{PAD_L + c * STEP + off:.1f},{PAD_T + r * STEP + off:.1f}")
+                vis.append(1 if lag <= length[i] - 1 else 0)
+            vals, ktimes = keytrack(pts, times, total)
+            vvals, vtimes = valuetrack(vis, times, total)
             out.append(
                 f'<rect width="{size:.2f}" height="{size:.2f}" rx="{size * .28:.2f}" '
-                f'fill="{col}">'
+                f'fill="{col}" opacity="0">'
+                f'<animate attributeName="opacity" values="{vvals}" keyTimes="{vtimes}" '
+                f'dur="{total:.3f}s" repeatCount="indefinite" calcMode="discrete"/>'
                 f'<animateTransform attributeName="transform" type="translate" '
-                f'values="{vals}" keyTimes="{times}" dur="{total:.3f}s" '
+                f'values="{vals}" keyTimes="{ktimes}" dur="{total:.3f}s" '
                 f'repeatCount="indefinite" calcMode="discrete"/></rect>'
             )
 
         # head: walks the grid and turns to face the direction of travel
-        pts, ts, angs = [], [], []
-        for i in range(steps):
+        pts, angs = [], []
+        for i in range(len(path)):
             r, c = path[i]
             pts.append(f"{PAD_L + c * STEP},{PAD_T + r * STEP}")
-            ts.append(base + i * DT)
-            nr, nc = path[min(i + 1, steps - 1)]
+            nr, nc = path[min(i + 1, len(path) - 1)]
             dx, dy = (nc - c) * STEP, (nr - r) * STEP
             if not dx and not dy:
                 ang = angs[-1].split()[0] if angs else "0"
             else:
                 ang = f"{math.degrees(math.atan2(dy, dx)):.0f}"
             angs.append(f"{ang} {CELL / 2:g} {CELL / 2:g}")
-        vals, times = keytrack(pts, ts, total)
-        avals, atimes = keytrack(angs, ts, total)
+        vals, ktimes = keytrack(pts, times, total)
+        avals, atimes = keytrack(angs, times, total)
         out.append(
             f'<g><animateTransform attributeName="transform" type="translate" '
-            f'values="{vals}" keyTimes="{times}" dur="{total:.3f}s" '
+            f'values="{vals}" keyTimes="{ktimes}" dur="{total:.3f}s" '
             f'repeatCount="indefinite" calcMode="discrete"/>'
         )
         out.append(

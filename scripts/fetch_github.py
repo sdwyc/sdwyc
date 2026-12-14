@@ -87,6 +87,39 @@ def fetch_profile():
     return profile
 
 
+def fetch_stars(repos):
+    """Every `starred_at` timestamp, so the star curve can be drawn locally.
+
+    The public star-history service plots one line per repository; we want a
+    single combined line, so the raw timestamps are cached here instead.
+    """
+    print("· fetching stargazer timestamps")
+    out = []
+    for r in repos:
+        if not r["stars"]:
+            continue
+        stamps, page = [], 1
+        while True:
+            batch = C.get(
+                f"{C.API}/repos/{C.USER}/{r['name']}/stargazers?per_page=100&page={page}",
+                headers={"Accept": "application/vnd.github.star+json"},
+            )
+            if not batch:
+                break
+            stamps += [x["starred_at"] for x in batch if "starred_at" in x]
+            if len(batch) < 100:
+                break
+            page += 1
+            time.sleep(0.05)
+        out.append({"name": r["name"], "stars": r["stars"], "starred_at": sorted(stamps)})
+        print(f"    {r['name']:<38}{r['stars']:>4}★  {len(stamps)} timestamps")
+        time.sleep(0.05)
+
+    C.save_json(os.path.join(C.DATA, "star_history.json"), {"repos": out})
+    print(f"  → {sum(x['stars'] for x in out)} stars across {len(out)} repositories")
+    return out
+
+
 def fetch_contributions():
     print("· fetching contributions")
     res = C.graphql(CONTRIB_QUERY % C.USER)
@@ -132,7 +165,13 @@ def main():
     os.makedirs(C.DATA, exist_ok=True)
     if not C.token():
         print("!! GH_TOKEN / GITHUB_TOKEN not set — GraphQL step will fail", file=sys.stderr)
-    fetch_profile()
+    profile = fetch_profile()
+    try:
+        fetch_stars(profile["repos"])
+    except Exception as exc:  # noqa: BLE001 - rate limit or a deleted repo
+        if not os.path.exists(os.path.join(C.DATA, "star_history.json")):
+            raise
+        print(f"!! star history refresh failed ({exc}); reusing cached data", file=sys.stderr)
     if os.environ.get("SKIP_CONTRIBUTIONS") == "1":
         # The workflow runs with the repo-scoped GITHUB_TOKEN when no PROFILE_TOKEN
         # secret is configured; that token cannot see private contributions, so

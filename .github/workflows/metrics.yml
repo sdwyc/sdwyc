@@ -1,13 +1,17 @@
 name: Metrics
 
 # Renders the lowlighter/metrics user card into assets/metrics-{light,dark}.svg.
-# Two jobs on purpose: each one commits a single file, so there is no race.
-# Add a METRICS_TOKEN secret (PAT, repo scope) to count private contributions.
+# Options follow the lowlighter/metrics documentation:
+# https://github.com/lowlighter/metrics#-documentation
+#
+# Add a METRICS_TOKEN repository secret (classic PAT with `repo` + `read:user`)
+# for private-repo data and the followers/following plugin. Without it the job
+# falls back to GITHUB_TOKEN and only public data is counted.
 
 on:
-  schedule:
-    - cron: "43 4 * * *"
+  schedule: [{cron: "0 * * * *"}]
   workflow_dispatch:
+  push: {branches: ["master", "main"]}
 
 permissions:
   contents: write
@@ -17,43 +21,56 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  light:
+  github-metrics:
     runs-on: ubuntu-latest
     steps:
-      - uses: lowlighter/metrics@latest
+      - uses: actions/checkout@v4
+
+      - name: Render light card
+        uses: lowlighter/metrics@latest
         with:
           filename: assets/metrics-light.svg
+          output_action: none
           token: ${{ secrets.METRICS_TOKEN || secrets.GITHUB_TOKEN }}
           user: sdwyc
           template: classic
-          config_timezone: Asia/Shanghai
           base: header, activity, community, repositories, metadata
-          base_indepth: yes
-          plugin_languages: yes
-          plugin_languages_limit: 6
-          plugin_languages_sections: most-used
-          plugin_languages_details: percentage
-          plugin_languages_threshold: 1%
+          config_padding: 0, 8 + 10%
+          config_timezone: Asia/Shanghai
+          plugin_people: yes
+          plugin_people_limit: 24
+          plugin_people_size: 28
+          plugin_people_types: followers, following
           retries: 3
           retries_delay: 300
 
-  dark:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: lowlighter/metrics@latest
+      - name: Render dark card
+        uses: lowlighter/metrics@latest
         with:
           filename: assets/metrics-dark.svg
+          output_action: none
           token: ${{ secrets.METRICS_TOKEN || secrets.GITHUB_TOKEN }}
           user: sdwyc
           template: classic
           theme: github_dark
-          config_timezone: Asia/Shanghai
           base: header, activity, community, repositories, metadata
-          base_indepth: yes
-          plugin_languages: yes
-          plugin_languages_limit: 6
-          plugin_languages_sections: most-used
-          plugin_languages_details: percentage
-          plugin_languages_threshold: 1%
+          config_padding: 0, 8 + 10%
+          config_timezone: Asia/Shanghai
+          plugin_people: yes
+          plugin_people_limit: 24
+          plugin_people_size: 28
+          plugin_people_types: followers, following
           retries: 3
           retries_delay: 300
+
+      - name: Commit the cards
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- assets/metrics-light.svg assets/metrics-dark.svg; then
+            echo "metrics already up to date"
+            exit 0
+          fi
+          git add assets/metrics-light.svg assets/metrics-dark.svg
+          git commit -m "chore: refresh metrics card [skip ci]"
+          git push
