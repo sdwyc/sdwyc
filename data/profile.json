@@ -106,14 +106,14 @@
       "homepage": ""
     },
     {
-      "name": "useful_skill_collections",
+      "name": "daily_working_agent",
       "description": "This repo stores useful skills for personal workflow. Only using for my daily work",
-      "html_url": "https://github.com/sdwyc/useful_skill_collections",
+      "html_url": "https://github.com/sdwyc/daily_working_agent",
       "stars": 0,
       "forks": 0,
       "language": null,
       "topics": [],
-      "updated_at": "2026-12-11",
+      "updated_at": "2026-12-23",
       "created_at": "2026-12-11",
       "languages": {},
       "homepage": ""
